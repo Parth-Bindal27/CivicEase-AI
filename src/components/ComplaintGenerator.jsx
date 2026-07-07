@@ -5,6 +5,7 @@ import {
   Copy,
   Download,
 } from "lucide-react";
+import { jsPDF } from "jspdf";
 import { askGemini } from "../services/gemini";
 
 export default function ComplaintGenerator() {
@@ -20,19 +21,29 @@ export default function ComplaintGenerator() {
     const prompt = `
 You are CivicBuddy AI.
 
-Generate ONLY a professional complaint.
+You are an expert Government Complaint Writer.
 
-Do NOT write:
-Hello...
-I can help...
-Here is your complaint...
+Generate ONLY the complaint.
 
-Return ONLY in this format.
+DO NOT write:
+- Hello
+- I can help
+- Here is your complaint
+- Greetings
 
-Complaint Title:
-Department:
-Priority:
-Complaint:
+Use professional government language.
+
+Return EXACTLY in this format.
+
+# Complaint Title
+
+# Department
+
+# Priority
+
+# Complaint
+
+Complaint should be around 180 words.
 
 Citizen Issue:
 ${issue}
@@ -50,22 +61,24 @@ ${issue}
 
   function copyComplaint() {
     navigator.clipboard.writeText(result);
-    alert("Complaint copied!");
+    alert("Complaint copied successfully.");
   }
 
   function downloadComplaint() {
-    const blob = new Blob([result], {
-      type: "text/plain",
-    });
+    const doc = new jsPDF();
 
-    const url = URL.createObjectURL(blob);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(18);
+    doc.text("CivicBuddy AI Complaint", 15, 20);
 
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "Complaint.txt";
-    a.click();
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(11);
 
-    URL.revokeObjectURL(url);
+    const lines = doc.splitTextToSize(result, 180);
+
+    doc.text(lines, 15, 35);
+
+    doc.save("CivicBuddy_Complaint.pdf");
   }
 
   return (
@@ -77,9 +90,8 @@ ${issue}
             <h2>AI Complaint Generator</h2>
 
             <p>
-              Describe the problem and CivicBuddy drafts a
-              structured complaint that feels polished and
-              professional.
+              Describe your issue and CivicBuddy drafts a professional
+              complaint ready for submission.
             </p>
           </div>
 
@@ -92,7 +104,7 @@ ${issue}
         <textarea
           value={issue}
           onChange={(e) => setIssue(e.target.value)}
-          placeholder="Example: There are potholes on the road near my locality."
+          placeholder="Example: There are deep potholes near my locality causing accidents every day."
         />
 
         <div
@@ -110,26 +122,45 @@ ${issue}
 
         {loading && (
           <div className="answer-card">
-            🤖 AI is drafting a professional complaint...
+            <h3 style={{ marginBottom: 12 }}>
+              🤖 CivicBuddy AI is preparing your complaint...
+            </h3>
+
+            <p>✔ Understanding your issue</p>
+            <p>✔ Finding responsible department</p>
+            <p>✔ Drafting official complaint</p>
+            <p>✔ Finalizing professional format...</p>
           </div>
         )}
 
         {result && (
           <>
-            <div className="result-card">
-              <pre
+            <div
+              className="result-card"
+              style={{
+                marginTop: 25,
+                maxHeight: "450px",
+                overflowY: "auto",
+              }}
+            >
+              <div
                 style={{
                   whiteSpace: "pre-wrap",
                   lineHeight: "1.8",
+                  fontSize: "15px",
                 }}
               >
                 {result}
-              </pre>
+              </div>
             </div>
 
             <div
               className="hero-actions"
-              style={{ marginTop: 20 }}
+              style={{
+                marginTop: 20,
+                display: "flex",
+                gap: "12px",
+              }}
             >
               <button
                 className="btn-secondary"
@@ -144,9 +175,21 @@ ${issue}
                 onClick={downloadComplaint}
               >
                 <Download size={16} />
-                Download TXT
+                Download PDF
               </button>
             </div>
+
+            <p
+              style={{
+                marginTop: 20,
+                textAlign: "center",
+                opacity: 0.7,
+                fontSize: "13px",
+              }}
+            >
+              ⚠ This complaint is AI-generated. Please verify all details
+              before submitting to the concerned government authority.
+            </p>
           </>
         )}
       </div>

@@ -1,5 +1,10 @@
 import { useState } from "react";
-import { Compass, Search } from "lucide-react";
+import {
+  Compass,
+  Search,
+  Copy,
+  Download,
+} from "lucide-react";
 import { askGemini } from "../services/gemini";
 
 export default function ServiceSearch() {
@@ -13,71 +18,208 @@ export default function ServiceSearch() {
     setLoading(true);
 
     const prompt = `
-You are CivicBuddy, an AI Government Service Assistant.
+You are CivicBuddy AI.
 
-A citizen says:
-"${query}"
+You help Indian citizens find the correct government service.
 
-Recommend:
-1. Government services they need.
-2. Why they need them.
-3. Required documents.
-4. Estimated processing time.
+Citizen Situation:
+${query}
 
-Keep the response short and easy to understand using bullet points.
+Return ONLY in this format.
+
+Recommended Services
+
+Why These Services
+
+Required Documents
+
+Processing Time
+
+Official Government Portal
+
+Next Steps
+
+Rules:
+- No greetings.
+- Use bullet points.
+- Maximum 220 words.
+- Use simple English.
 `;
 
-    const answer = await askGemini(prompt);
-    setResponse(answer);
+    try {
+      const answer = await askGemini(prompt);
+      setResponse(answer);
+    } catch {
+      setResponse("Unable to fetch service recommendations.");
+    }
+
     setLoading(false);
+  }
+
+  function copyResult() {
+    navigator.clipboard.writeText(response);
+    alert("Recommendation copied!");
+  }
+
+  function downloadResult() {
+    const blob = new Blob([response], {
+      type: "text/plain",
+    });
+
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "Government_Service_Guide.txt";
+    a.click();
+
+    URL.revokeObjectURL(url);
   }
 
   return (
     <section id="services">
       <div className="glass-panel section-shell">
+
         <div className="section-heading">
           <div>
             <h2>Government Service Finder</h2>
-            <p>Describe the situation and CivicBuddy recommends the right department, documents, and next steps.</p>
+
+            <p>
+              Describe your situation and CivicBuddy recommends
+              the right government services, documents and next
+              steps.
+            </p>
           </div>
+
           <div className="hero-badge">
             <Compass size={14} />
-            Smart Workflow
+            AI Powered
           </div>
         </div>
 
         <div className="chat-input-wrap">
+
           <textarea
+            aria-label="Government Service Query"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Example: I have recently shifted to a new city and need to update my address."
+            placeholder="Example: I recently shifted to another city and need to update all my government documents."
           />
-          <button className="btn" onClick={findService}>
+
+          <button
+            className="btn"
+            onClick={findService}
+          >
             <Search size={16} />
             Find Services
           </button>
+
         </div>
 
-        {loading && <div className="answer-card">Searching for the best-fit services…</div>}
-
-        {response && (
+        {loading && (
           <div className="answer-card">
-            <pre>{response}</pre>
+            <h3>🔍 CivicBuddy AI is analysing your request...</h3>
+
+            <p>✔ Understanding your situation</p>
+            <p>✔ Finding matching services</p>
+            <p>✔ Checking required documents</p>
+            <p>✔ Preparing recommendations...</p>
           </div>
         )}
 
+        {response && (
+          <>
+            <div
+              className="answer-card"
+              style={{
+                marginTop: 20,
+                maxHeight: "450px",
+                overflowY: "auto",
+              }}
+            >
+              <div
+                style={{
+                  whiteSpace: "pre-wrap",
+                  lineHeight: "1.8",
+                  fontSize: "15px",
+                }}
+              >
+                {response}
+              </div>
+            </div>
+
+            <div
+              className="hero-actions"
+              style={{
+                marginTop: 18,
+                display: "flex",
+                gap: "12px",
+              }}
+            >
+              <button
+                className="btn-secondary"
+                onClick={copyResult}
+              >
+                <Copy size={16} />
+                Copy
+              </button>
+
+              <button
+                className="btn-secondary"
+                onClick={downloadResult}
+              >
+                <Download size={16} />
+                Download
+              </button>
+            </div>
+
+            <p
+              style={{
+                marginTop: 18,
+                textAlign: "center",
+                opacity: .7,
+                fontSize: "13px",
+              }}
+            >
+              ℹ️ AI recommendations are provided for guidance.
+              Please verify the latest requirements on the official
+              government portal.
+            </p>
+          </>
+        )}
+
         <div className="service-grid">
+
           {[
-            { title: "Passport", text: "Fast-track renewals, reissue support, and document checklists." },
-            { title: "Aadhaar", text: "Address updates, enrollment guidance, and biometric assistance." },
-            { title: "PAN Card", text: "Application support and common issue resolution." },
+            {
+              title: "Passport",
+              text: "Application, renewal, police verification and document checklist.",
+            },
+            {
+              title: "Aadhaar",
+              text: "Address update, biometric update and new enrolment guidance.",
+            },
+            {
+              title: "PAN Card",
+              text: "New PAN application, correction and linking assistance.",
+            },
+            {
+              title: "Driving Licence",
+              text: "Learner licence, renewal and duplicate licence support.",
+            },
           ].map((service) => (
-            <div className="service-card" key={service.title}>
+            <div
+              className="service-card"
+              key={service.title}
+            >
               <strong>{service.title}</strong>
+
               <p>{service.text}</p>
             </div>
           ))}
+
         </div>
+
       </div>
     </section>
   );

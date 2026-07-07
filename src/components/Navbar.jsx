@@ -1,4 +1,11 @@
-import { Sparkles } from "lucide-react";
+import {
+  Sparkles,
+  Bot,
+  FileText,
+  AlertCircle,
+  Search,
+  Landmark,
+} from "lucide-react";
 
 export default function Navbar() {
   return (
@@ -7,18 +14,58 @@ export default function Navbar() {
         <span className="brand-mark">
           <Sparkles size={16} />
         </span>
-        CivicEase AI
+
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            lineHeight: "1.1",
+          }}
+        >
+          <strong>CivicEase AI</strong>
+
+          <small
+            style={{
+              opacity: 0.65,
+              fontSize: "11px",
+            }}
+          >
+            AI Citizen Portal
+          </small>
+        </div>
       </a>
 
       <div className="nav-links">
-        <a href="#chat">AI Chat</a>
-        <a href="#services">Services</a>
-        <a href="#complaint">Complaint</a>
-        <a href="#docs">Documents</a>
+
+        <a href="#chat">
+          <Bot size={15} />
+          AI Chat
+        </a>
+
+        <a href="#schemes">
+          <Landmark size={15} />
+          Schemes
+        </a>
+
+        <a href="#services">
+          <Search size={15} />
+          Services
+        </a>
+
+        <a href="#complaint">
+          <AlertCircle size={15} />
+          Complaint
+        </a>
+
+        <a href="#docs">
+          <FileText size={15} />
+          Documents
+        </a>
+
       </div>
 
       <a href="#chat" className="nav-cta">
-        Launch Demo
+        🚀 Try CivicBuddy
       </a>
     </nav>
   );

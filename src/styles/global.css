@@ -489,6 +489,26 @@ textarea {
   line-height: 1.6;
 }
 
+.scheme-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 10px;
+}
+
+.scheme-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #dce6ff;
+  font-size: 0.95rem;
+}
+
+.scheme-form input,
+.scheme-form select {
+  margin-top: 0;
+}
+
 .footer {
   text-align: center;
   padding: 28px 20px 44px;
@@ -562,8 +582,45 @@ textarea {
     flex-direction: column;
   }
 
+  .scheme-form {
+    grid-template-columns: 1fr;
+  }
+
   .section-heading {
     flex-direction: column;
     align-items: start;
   }
+}
+
+.glass-panel:hover{
+    border-color:rgba(46,231,255,.28);
+    transition:.3s;
+}
+
+.answer-card,
+.result-card{
+    animation:fadeIn .4s ease;
+}
+
+@keyframes fadeIn{
+    from{
+        opacity:0;
+        transform:translateY(15px);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+textarea:focus,
+input:focus,
+select:focus{
+    border-color:#6d7cff;
+    box-shadow:0 0 0 3px rgba(109,124,255,.25);
+}
+
+.btn:hover {
+  transform: translateY(-3px) scale(1.03);
+  box-shadow: 0 20px 40px rgba(46,231,255,.35);
 }
